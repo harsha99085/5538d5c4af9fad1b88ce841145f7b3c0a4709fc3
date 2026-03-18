@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment — MediSlot{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .page-header {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 2rem 1.5rem;
+    }
+    .page-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        color: var(--deep);
+        margin-bottom: 0.3rem;
+    }
+    .page-header p { color: var(--muted); font-size: 0.95rem; }
+    .booking-layout {
+        max-width: 1100px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+    @media (max-width: 768px) { .booking-layout { grid-template-columns: 1fr; } }
+    .form-card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+    }
+    .form-section { margin-bottom: 1.8rem; }
+    .form-section h3 {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 1rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 0.4rem;
+    }
+    .form-group label .req { color: var(--rose); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.9rem;
+        color: var(--text);
+        background: var(--cream);
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--teal);
+        box-shadow: 0 0 0 3px rgba(10,126,140,0.12);
+        background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .doctor-select-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 0.7rem;
+    }
+    .doctor-option {
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        background: var(--cream);
+    }
+    .doctor-option:hover { border-color: var(--teal); background: rgba(10,126,140,0.04); }
+    .doctor-option.selected { border-color: var(--teal); background: rgba(10,126,140,0.08); }
+    .doctor-option input[type=radio] { display: none; }
+    .doc-opt-avatar { font-size: 1.5rem; }
+    .doc-opt-name { font-size: 0.8rem; font-weight: 600; color: var(--deep); }
+    .doc-opt-spec { font-size: 0.72rem; color: var(--teal); }
+    .slots-container { margin-top: 0.5rem; }
+    .slots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 0.5rem;
+    }
+    .slot-btn {
+        padding: 0.6rem 0.5rem;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        background: var(--cream);
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text);
+        transition: all 0.15s;
+        text-align: center;
+    }
+    .slot-btn:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); background: rgba(10,126,140,0.06); }
+    .slot-btn.selected { border-color: var(--teal); background: var(--teal); color: white; font-weight: 600; }
+    .slot-btn:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+    .slots-loading { color: var(--muted); font-size: 0.85rem; padding: 1rem 0; text-align: center; }
+    #slot-input { display: none; }
+    .submit-area { margin-top: 1.5rem; }
+    .submit-area .btn { width: 100%; justify-content: center; padding: 0.9rem; font-size: 1rem; border-radius: 12px; }
+    .sidebar-card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 88px;
+    }
+    .sidebar-card h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        color: var(--deep);
+    }
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.85rem;
+    }
+    .summary-item:last-of-type { border-bottom: none; }
+    .summary-item .label { color: var(--muted); }
+    .summary-item .val { font-weight: 600; color: var(--deep); text-align: right; }
+    .tip-box {
+        margin-top: 1.2rem;
+        background: rgba(10,126,140,0.07);
+        border-radius: 10px;
+        padding: 0.9rem;
+        font-size: 0.8rem;
+        color: var(--teal);
+        line-height: 1.5;
+    }
+    .tip-box strong { display: block; margin-bottom: 0.3rem; }
+    .date-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Book an Appointment</h1>
+        <p>Fill in the details below to secure your slot</p>
+    </div>
+</div>
+
+<div class="booking-layout">
+    <div class="form-card">
+        <form method="POST" action="/book" id="bookingForm">
+            <!-- Doctor Selection -->
+            <div class="form-section">
+                <h3>① Select Doctor</h3>
+                <div class="doctor-select-grid">
+                    {% for doc in doctors %}
+                    <label class="doctor-option {% if selected_doctor and selected_doctor.id == doc.id %}selected{% endif %}">
+                        <input type="radio" name="doctor_id" value="{{ doc.id }}"
+                            {% if selected_doctor and selected_doctor.id == doc.id %}checked{% endif %}>
+                        <span class="doc-opt-avatar">{{ doc.avatar }}</span>
+                        <div>
+                            <div class="doc-opt-name">{{ doc.name }}</div>
+                            <div class="doc-opt-spec">{{ doc.specialty }}</div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Date & Time -->
+            <div class="form-section">
+                <h3>② Choose Date & Time</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date">Appointment Date <span class="req">*</span></label>
+                        <input type="date" id="date" name="date" min="{{ today }}" required>
+                        <div class="date-note">Slots update when you select a date</div>
+                    </div>
+                </div>
+                <div class="slots-container">
+                    <label style="font-size:0.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:0.6rem;">
+                        Available Time Slots <span class="req">*</span>
+                    </label>
+                    <div id="slots-grid" class="slots-grid">
+                        <div class="slots-loading">Select a doctor and date to see available slots</div>
+                    </div>
+                    <input type="hidden" name="time" id="slot-input">
+                </div>
+            </div>
+
+            <!-- Patient Info -->
+            <div class="form-section">
+                <h3>③ Your Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patient_name">Full Name <span class="req">*</span></label>
+                        <input type="text" id="patient_name" name="patient_name" placeholder="e.g. Ravi Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patient_phone">Phone Number <span class="req">*</span></label>
+                        <input type="tel" id="patient_phone" name="patient_phone" placeholder="e.g. 9876543210" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reason">Reason for Visit</label>
+                    <textarea id="reason" name="reason" placeholder="Briefly describe your symptoms or reason for the appointment..."></textarea>
+                </div>
+            </div>
+
+            <div class="submit-area">
+                <button type="submit" class="btn btn-primary" id="submitBtn">Confirm Appointment →</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sidebar Summary -->
+    <div class="sidebar-card">
+        <h3>Booking Summary</h3>
+        <div class="summary-item"><span class="label">Doctor</span><span class="val" id="sum-doctor">—</span></div>
+        <div class="summary-item"><span class="label">Specialty</span><span class="val" id="sum-spec">—</span></div>
+        <div class="summary-item"><span class="label">Date</span><span class="val" id="sum-date">—</span></div>
+        <div class="summary-item"><span class="label">Time</span><span class="val" id="sum-time">—</span></div>
+        <div class="tip-box">
+            <strong>📋 Before you visit</strong>
+            Please arrive 10 minutes early and carry a valid photo ID. Bring any previous prescriptions or reports.
+        </div>
+    </div>
+</div>
+
+<script>
+const doctors = {{ doctors | tojson }};
+let selectedDoctor = null;
+let selectedSlot = null;
+
+const doctorOptions = document.querySelectorAll('.doctor-option');
+const dateInput = document.getElementById('date');
+const slotsGrid = document.getElementById('slots-grid');
+const slotInput = document.getElementById('slot-input');
+const sumDoctor = document.getElementById('sum-doctor');
+const sumSpec = document.getElementById('sum-spec');
+const sumDate = document.getElementById('sum-date');
+const sumTime = document.getElementById('sum-time');
+
+doctorOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+        doctorOptions.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        const radio = opt.querySelector('input[type=radio]');
+        radio.checked = true;
+        selectedDoctor = doctors.find(d => d.id == radio.value);
+        sumDoctor.textContent = selectedDoctor.name;
+        sumSpec.textContent = selectedDoctor.specialty;
+        selectedSlot = null;
+        slotInput.value = '';
+        sumTime.textContent = '—';
+        loadSlots();
+    });
+});
+
+dateInput.addEventListener('change', () => {
+    const d = new Date(dateInput.value + 'T00:00:00');
+    sumDate.textContent = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    selectedSlot = null;
+    slotInput.value = '';
+    sumTime.textContent = '—';
+    loadSlots();
+});
+
+function loadSlots() {
+    if (!selectedDoctor || !dateInput.value) return;
+    slotsGrid.innerHTML = '<div class="slots-loading">Loading slots...</div>';
+    fetch(`/slots?doctor_id=${selectedDoctor.id}&date=${dateInput.value}`)
+        .then(r => r.json())
+        .then(data => {
+            slotsGrid.innerHTML = '';
+            const all = [...data.available, ...data.booked].sort();
+            const allSlots = ["09:00 AM","09:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM","12:00 PM","02:00 PM","02:30 PM","03:00 PM","03:30 PM","04:00 PM","04:30 PM","05:00 PM"];
+            allSlots.forEach(slot => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'slot-btn';
+                btn.textContent = slot;
+                if (data.booked.includes(slot)) {
+                    btn.disabled = true;
+                    btn.title = 'Already booked';
+                } else {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        selectedSlot = slot;
+                        slotInput.value = slot;
+                        sumTime.textContent = slot;
+                    });
+                }
+                slotsGrid.appendChild(btn);
+            });
+        });
+}
+
+document.getElementById('bookingForm').addEventListener('submit', e => {
+    const doctor = document.querySelector('input[name=doctor_id]:checked');
+    if (!doctor) { e.preventDefault(); alert('Please select a doctor.'); return; }
+    if (!dateInput.value) { e.preventDefault(); alert('Please select a date.'); return; }
+    if (!slotInput.value) { e.preventDefault(); alert('Please select a time slot.'); return; }
+});
+
+// Init if pre-selected
+{% if selected_doctor %}
+selectedDoctor = {{ selected_doctor | tojson }};
+sumDoctor.textContent = selectedDoctor.name;
+sumSpec.textContent = selectedDoctor.specialty;
+{% endif %}
+</script>
+{% endblock %}

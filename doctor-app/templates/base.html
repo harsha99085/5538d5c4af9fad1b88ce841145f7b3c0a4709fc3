@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediSlot — Doctor Appointments{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #FAF7F2;
+            --deep: #1A1A2E;
+            --teal: #0A7E8C;
+            --teal-light: #12A5B5;
+            --gold: #C9963A;
+            --rose: #D96B6B;
+            --text: #2D3142;
+            --muted: #7A7D8C;
+            --border: #E2DDD6;
+            --white: #FFFFFF;
+            --shadow: 0 4px 24px rgba(26,26,46,0.08);
+            --shadow-lg: 0 12px 48px rgba(26,26,46,0.14);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        nav {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(26,26,46,0.05);
+        }
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--deep);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-logo span { color: var(--teal); }
+        .nav-links { display: flex; gap: 0.5rem; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--teal);
+            background: rgba(10,126,140,0.08);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.65rem 1.4rem;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--teal);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--teal-light); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(10,126,140,0.3); }
+        .btn-outline {
+            background: transparent;
+            color: var(--teal);
+            border: 2px solid var(--teal);
+        }
+        .btn-outline:hover { background: var(--teal); color: white; }
+        .btn-danger { background: var(--rose); color: white; }
+        .btn-danger:hover { background: #c55; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+        .flash-messages { padding: 1rem 1.5rem 0; }
+        .flash {
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .flash-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .flash-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+        @media (max-width: 600px) {
+            nav { padding: 0 1rem; }
+            .nav-links a { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+        }
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+<nav>
+    <a href="/" class="nav-logo">Medi<span>Slot</span> 🩺</a>
+    <div class="nav-links">
+        <a href="/" {% if request.endpoint == 'index' %}class="active"{% endif %}>Home</a>
+        <a href="/book" {% if request.endpoint == 'book' %}class="active"{% endif %}>Book</a>
+        <a href="/appointments" {% if request.endpoint == 'view_appointments' %}class="active"{% endif %}>My Appointments</a>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages container">
+    {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+</body>
+</html>
